@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import UploadForm from './components/UploadForm';
+import BatchScreener from './components/BatchScreener';
 import ScoreCard from './components/ScoreCard';
 import SkillsBreakdown from './components/SkillsBreakdown';
 import ExperienceReview from './components/ExperienceReview';
@@ -9,6 +10,7 @@ import { checkHealth, screenResume } from './services/api';
 
 export default function App() {
   const [health, setHealth] = useState(null);
+  const [mode, setMode] = useState('single');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [currentResult, setCurrentResult] = useState(null);
@@ -34,24 +36,57 @@ export default function App() {
     }
   };
 
+  const handleBatchResults = (results) => {
+    if (results.length) {
+      setCurrentResult(results[0]);
+      setHistory((prev) => [...results, ...prev]);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar health={health} />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="mb-8 max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Screen resumes faster with structured AI evaluations
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Upload a candidate PDF resume and paste your job description to get an instant match
-            score, skill gap breakdown, and tailored interview questions.
-          </p>
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Screen resumes faster with structured AI evaluations
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Upload single or batch PDF resumes against a job description to get ATS match scores,
+              category breakdowns, contact parsing, and tailored interview questions.
+            </p>
+          </div>
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setMode('single')}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                mode === 'single' ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              Single Resume
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('batch')}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                mode === 'batch' ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              Batch Ranking
+            </button>
+          </div>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
-            <UploadForm onSubmit={handleScreen} isLoading={isLoading} />
+            {mode === 'single' ? (
+              <UploadForm onSubmit={handleScreen} isLoading={isLoading} />
+            ) : (
+              <BatchScreener onResults={handleBatchResults} />
+            )}
             {error && (
               <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
                 {error}
@@ -77,7 +112,7 @@ export default function App() {
                 </p>
                 <p className="mt-1 max-w-sm text-sm text-slate-500">
                   Upload a PDF resume on the left and click &ldquo;Screen Candidate Resume&rdquo; to
-                  generate an AI evaluation.
+                  generate a structured AI evaluation.
                 </p>
               </div>
             )}

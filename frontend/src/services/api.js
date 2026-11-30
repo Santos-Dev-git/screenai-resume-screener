@@ -22,3 +22,20 @@ export async function screenResume(file, jobDescription) {
   }
   return data;
 }
+
+export async function screenBatchResumes(files, jobDescription) {
+  const formData = new FormData();
+  files.forEach((f) => formData.append('resumes', f));
+  formData.append('jobDescription', jobDescription);
+
+  const res = await fetch(`${API_BASE}/screen/batch`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to run batch screening');
+  }
+  return data;
+}
